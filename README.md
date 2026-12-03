@@ -14,7 +14,7 @@ AB Lab is a small Python library plus a Streamlit app for the parts of A/B testi
 - A Beta-Binomial Bayesian view for conversion experiments, if you want P(B beats A) instead of a p-value
 - Streamlit UI wrapping all of the above so you don't have to open a notebook every time
 
-A couple of honest caveats: the Wald CI for a difference in proportions is the quick-and-dirty version, not the more robust Newcombe score interval — fine for a dashboard, not for a paper. `mde_proportions` is a one-shot approximation (it assumes p2 ≈ p1 when estimating the standard error) rather than an iterative solve, so treat it as a ballpark, not a guarantee.
+A couple of honest caveats: the Wald CI for a difference in proportions is the quick-and-dirty version — fine for a dashboard, not for a paper. Use `ci_diff_proportions_newcombe` (Newcombe score interval) when samples are small or rates are near 0 or 1. `mde_proportions` is a one-shot approximation (it assumes p2 ≈ p1 when estimating the standard error) rather than an iterative solve, so treat it as a ballpark, not a guarantee.
 
 ## Screenshots
 

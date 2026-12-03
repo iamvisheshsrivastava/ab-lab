@@ -101,6 +101,26 @@ def ci_proportion_wilson(x: int | float, n: int, conf_level: float = 0.95) -> Tu
     halfwidth = z * math.sqrt((p*(1 - p) + z**2/(4*n)) / n) / denom
     return float(center - halfwidth), float(center + halfwidth)
 
+def ci_diff_proportions_newcombe(x1: int, n1: int, x2: int, n2: int, conf_level: float = 0.95) -> Tuple[float, float]:
+    """
+    Newcombe hybrid score CI (method 10) for the difference p2 - p1.
+
+    Built from the Wilson interval of each proportion, so it keeps sensible
+    coverage for small samples and for proportions near 0 or 1, where the Wald
+    interval undercovers. The bounds always stay inside [-1, 1].
+    """
+    if n1 <= 0 or n2 <= 0:
+        raise ValueError("Group sizes must be positive")
+    if not (0 <= x1 <= n1) or not (0 <= x2 <= n2):
+        raise ValueError("Successes must satisfy 0 <= x <= n")
+    p1, p2 = x1/n1, x2/n2
+    l1, u1 = ci_proportion_wilson(x1, n1, conf_level)
+    l2, u2 = ci_proportion_wilson(x2, n2, conf_level)
+    diff = p2 - p1
+    lower = diff - math.sqrt((p2 - l2)**2 + (u1 - p1)**2)
+    upper = diff + math.sqrt((u2 - p2)**2 + (p1 - l1)**2)
+    return float(lower), float(upper)
+
 def ci_diff_proportions_wald(x1: int, n1: int, x2: int, n2: int, conf_level: float = 0.95) -> Tuple[float, float]:
     """
     Wald CI for difference (p2 - p1). For quick visualizations; for production prefer

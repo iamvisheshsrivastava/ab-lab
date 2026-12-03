@@ -10,6 +10,7 @@ from ablab.metrics import (
     cuped,
     ci_proportion_wilson,
     ci_diff_proportions_wald,
+    ci_diff_proportions_newcombe,
     lift_absolute,
     lift_relative_or_none,
     cohens_d,
@@ -147,6 +148,7 @@ elif metric_type.startswith("Binary"):
         st.subheader("Frequentist Inference")
         res = ztest_proportions(x1, len(a), x2, len(b))
         ci = ci_diff_proportions_wald(x1, len(a), x2, len(b))
+        ci_newcombe = ci_diff_proportions_newcombe(x1, len(a), x2, len(b))
         st.metric("Control rate", f"{p1:.4%}")
         st.metric("Variant rate", f"{p2:.4%}")
         obs_rel_lift = lift_relative_or_none(p1, p2)
@@ -155,7 +157,8 @@ elif metric_type.startswith("Binary"):
             else "undefined (zero observed conversions)"
         )
         st.write(f"**Relative lift**: {rel_lift_text}  |  **p-value**: {res['pvalue']:.4g}")
-        st.write(f"**95% CI (p_B − p_A)**: [{ci[0]:.4%}, {ci[1]:.4%}]")
+        st.write(f"**95% CI (p_B − p_A), Wald**: [{ci[0]:.4%}, {ci[1]:.4%}]")
+        st.write(f"**95% CI (p_B − p_A), Newcombe score**: [{ci_newcombe[0]:.4%}, {ci_newcombe[1]:.4%}]")
         if cuped_note is not None:
             theta_a, theta_b, mean_a_adj, mean_b_adj = cuped_note
             st.caption(

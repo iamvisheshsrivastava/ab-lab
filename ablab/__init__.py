@@ -20,6 +20,7 @@ from .metrics import (
     hedges_g,
     ci_proportion_wilson,
     ci_diff_proportions_wald,
+    ci_diff_proportions_newcombe,
 )
 from .power import (
     sample_size_proportions,
@@ -67,6 +68,7 @@ __all__ = [
     "hedges_g",
     "ci_proportion_wilson",
     "ci_diff_proportions_wald",
+    "ci_diff_proportions_newcombe",
     # power
     "sample_size_proportions",
     "sample_size_means",
