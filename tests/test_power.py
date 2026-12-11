@@ -24,6 +24,25 @@ def test_mde_matches_sample_size_inversion():
     mde_est = mde_proportions(p0, n, power=0.8, alpha=0.05, relative=True)
     assert abs(mde_est - lift) < 0.02
 
+@pytest.mark.parametrize("baseline", [0.05, 0.9])
+@pytest.mark.parametrize("two_sided", [True, False])
+def test_mde_uses_both_arm_variances(baseline, two_sided):
+    from scipy.stats import norm
+
+    n = 500
+    delta = mde_proportions(baseline, n, two_sided=two_sided, relative=False)
+    treatment = baseline + delta
+    z = norm.ppf(1 - 0.05 / (2 if two_sided else 1)) + norm.ppf(0.8)
+    variance = baseline * (1 - baseline) + treatment * (1 - treatment)
+    assert delta == pytest.approx(z * (variance / n) ** 0.5)
+    assert mde_proportions(baseline, n, two_sided=two_sided) == pytest.approx(delta / baseline)
+
+
+def test_mde_reports_unattainable_increase():
+    with pytest.raises(ValueError, match="achievable"):
+        mde_proportions(0.99, 10)
+
+
 def test_power_simulation_close_to_target():
     p0, lift = 0.10, 0.05
     n = sample_size_proportions(p0, mde=lift, power=0.8, alpha=0.05, relative=True)

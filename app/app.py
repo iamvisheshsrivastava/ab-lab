@@ -181,8 +181,11 @@ elif metric_type.startswith("Binary"):
         st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Power & Sizing")
-        mde_est = mde_proportions(p1, n, alpha=alpha, power=target_power)
-        st.write(f"Approx. **MDE** at n={n} per group: **{mde_est:.2%}**")
+        try:
+            mde_est = mde_proportions(p1, n, alpha=alpha, power=target_power)
+            st.write(f"Approx. **MDE** at n={n} per group: **{mde_est:.2%}**")
+        except ValueError as e:
+            st.info(f"Cannot estimate MDE: {e}.")
         try:
             needed_n = sample_size_proportions(p1, mde=abs(rel_lift), alpha=alpha, power=target_power, relative=True)
             st.write(f"Needed n/group for lift={rel_lift:.2%}: **{needed_n:,}**")

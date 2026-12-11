@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import numpy as np
 from scipy import stats
+from scipy.optimize import brentq
 from .simulate import simulate_binomial
 
 def _check_common(alpha: float, power: float) -> None:
@@ -56,7 +57,8 @@ def mde_proportions(
     relative: bool = True,
 ) -> float:
     """
-    Approximate MDE given baseline p1 and per-group n.
+    Solve the two-proportion normal approximation for the detectable change.
+    Raises ValueError if the target cannot be reached by a valid treatment rate.
     """
     _check_common(alpha, power)
     if not 0 < p1 < 1:
@@ -65,14 +67,18 @@ def mde_proportions(
         raise ValueError("n_per_group must be positive")
     z1 = _z_alpha(alpha, two_sided)
     z2 = stats.norm.ppf(power)
-    # solve for |p2 - p1| ≈ (z1 + z2) * sqrt((p1q1 + p2q2)/n)
-    # iterate once by guessing p2 ~ p1
-    q1 = 1 - p1
-    se = math.sqrt(2 * p1*q1 / n_per_group)
-    delta = (z1 + z2) * se
-    if relative:
-        return float(delta / max(p1, 1e-12))
-    return float(delta)
+    z = z1 + z2
+
+    def residual(delta: float) -> float:
+        p2 = p1 + delta
+        return delta - z * math.sqrt((p1 * (1 - p1) + p2 * (1 - p2)) / n_per_group)
+
+    # Keep the treatment probability in [0, 1] throughout the solve.
+    lower, upper = (0.0, 1 - p1) if z >= 0 else (-p1, 0.0)
+    if residual(lower) > 0 or residual(upper) < 0:
+        raise ValueError("Target power is not achievable at this sample size")
+    delta = brentq(residual, lower, upper, xtol=np.finfo(float).tiny)
+    return float(delta / p1 if relative else delta)
 
 def sample_size_means(
     sigma: float,
